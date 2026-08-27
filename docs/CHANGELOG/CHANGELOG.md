@@ -5,14 +5,115 @@
 
 ---
 
-## [Unreleased]
-
-## ✨ 新增
+## 🔖 [Unreleased]
 
 - （尚未釋出的功能請記在此處）
 
+**✨ 新增**
+
+* feat(Config): 新增 `UseConfigSoftwareVersion` 開關（`SystemInfo`），預設關閉時一律採用軟體內建版本號；開啟後改讀 appsettings.json 內的 `SoftwareVersion` 欄位
+* feat(TestBench): 新增折疊角度設定命令同步流程，SC 端送出 `FA 57 00~03 0B 00 [角度]` 且啟用 SyncPoint 時，會透過 SE 端輪詢 `DA 52 0B 00 00`，直到所有 active channel 到位或超時
+* feat(TestBench): 新增 `DA 0B` 折疊角度到位狀態解析，將 6 channel 到位結果彙整為 `AllClosed` / `NotYet` 並寫入已啟用 SC 列的 Touch raw data 欄位，供 CSV 輸出
+
+**🐞 修復**
+
+* fix(Config): 修正 Debug 模式下啟動時會強制把 appsettings.json 的 `SoftwareVersion` 蓋回程式碼寫死版本號的問題，導致手動修改設定檔版本號永遠無效（移除 `#if DEBUG` 強制覆寫邏輯）
+* fix(TestBench): 修正折疊角度狀態輪詢回應格式判斷，改依實際 `DA 0B [DLC] [CH1..CH6] 0D 0A` 共 11 bytes 解析 channel 狀態
+
+**♻️ 調整**
+
+* refactor(Config): 重構 `App.xaml.cs` 設定檔載入流程，統一為單一入口 `LoadConfiguration()`，依「檔案不存在／整份無法解析／部分欄位缺漏」三種狀態分別處理：缺漏欄位才補上軟體預設值，完全正常的檔案不再被重新寫入；並移除重複、邏輯較弱且會互相覆蓋結果的舊版 `LoadConfig()` / `SaveConfig()`
+
 ---
-# [1.11.3] - 2026-04-20
+## 🔖 [1.12.1] - 2026-08-08
+
+**✨ 新增**
+
+* feat(Testbench): 新增折疊角度到位偵測（FA5700 觸發後，由 leader SC 執行緒跨線程輪詢 SE 的 DA 52 0B 00 00，直到 active CH 全部到位或 IdleTime 逾時，其餘 SC 執行緒透過 SharedBarrier 一起等待放行）
+
+**♻️ 調整**
+
+* SoftwareVersion 更新至 1.12.1
+
+---
+## 🔖 [1.12.0] - 2026-08-05
+
+What's changed since 1.11.5
+
+**✨ 新增**
+
+* 新增 CASDK2Ca200 相關，新增 CSCA410Host 執行檔案作為 bridge
+* 完成 CA410 快速量測介面
+* 新增光學介面運行流程、005 調適介面
+* 新增 CS-LE-005-D Assistant 光源開關、新增光學執行將光源打開
+* 更新光學量測 CA410 輔助功能
+* 更新 CCT ALS 新的測量方式
+* feat(EOL): 新增 HMF_Check_Label_Data 系列測項與 FELD 標籤檢測功能，並改進 Label Sticker 報表（Source 來源選擇、結構化標記排序、Feld 涵蓋率檢查）
+* feat(EOL): 新增參數依賴啟用/停用機制（EnabledWhen），支援參數間動態連動
+* SampleTestResume 頁面新增 Sample Type 欄位
+
+**🐞 修復**
+
+* 修正 TestBench 監控開關快速連點導致流程重入、狀態錯亂的問題；`IsMonitoring` 屬性補上變更通知，確認停止監控視窗補上 owner window
+* fix(Testbench): 修正單一樣品測試時 Temp1/Humi1 於 CSV 輸出為 NA 的問題（`ParseFuncDA_Rd02` 補上 SCIndex/TXChannel 路由邏輯）
+* fix(Config): YAML 匯入時單一測項類型改名不再拖累整份設定檔失敗
+* feat(EOL): 校正類測項防呆強化，例外時回傳 ERROR 並標記 Fail，不再中斷整個 EOL 測試；缺少 Min/Max 設定時回傳 NOTTEST
+* 修正參數表格 IsReadOnly 綁定方向相反的既有 bug
+* Fix EOL knob confirmation cancellation handling（旋鈕警告改為 OK/Cancel，取消確認視為 NotTested 而非 Fail）
+* 修正 TB 運行下初期埠讀取發生競爭問題，修改監控 1.0 讀取方式
+* CA410 連線修復
+* 修改功能檢測、sampletest 測試項目與測試內容
+
+**♻️ 調整**
+
+* 移除 `ReceiveDataAsync` 方法，調整 TB 運行監控的暫時 buffer 變數
+* 更新 .gitignore，移除相機相關功能檔案
+* SoftwareVersion 更新至 1.12.0
+
+## 🔖 [1.11.5] - 2026-05-23
+**✨ 新增**
+
+* 新增屬性資料於 sampletest檔案格式當中
+
+
+**🐞 修復**
+
+* 修改相機硬體偵測時間 2s->5s
+* 修改SampleTest 輸出報告格式
+* 修正angle屬性取用的數值
+* 修改 sampletest 版本讀取 SE FW version
+* 修改 sampletest 版本讀取 SE HW version異常
+
+## 🔖 [1.11.4] - 2026-04-27
+
+What's changed since 1.11.3
+
+**✨ 新增**
+
+* 新增外部裝置狀態折線圖
+* 新增SuperEcho狀態折線圖
+- add bilingual XML comments to ExtTimingKlimaschrankManager methods
+- add detailed NLog diagnostics in AdvanceCounterForStatus for status switching,
+- update default Logging.LogPath to AppDomain.CurrentDomain.BaseDirectory/logs
+- update ROOT_DIR_Path_logs so File > Logs opens the exe-local logs folder
+- create the exe-local logs folder during app startup
+
+
+**🐞 修復**
+
+* 修正外部裝置監控程序未正常更新 bug 
+* 修改 TestBench_SC_ResponsePacket 在 parsed.FuncSubAddr == 0x032的條件下處理程序
+* fix ROOT_DIR_Path_logs path concatenation to use \\logs instead of logs
+
+**♻️ 調整**
+
+* 修改sampletest輸出資料格式 partnumber, version string padleft.
+* rollover, L3 clamp, and _currentNodeGroupIndex updates
+* switch ExtTimingKlimaschrankManager logging from Debug output to project NLog
+* change NLog file targets from Documents/SuperCarter/logs to ${basedir}/logs
+* move NLog internal log file to the exe-local logs directory
+
+## 🔖 [1.11.3] - 2026-04-20
 
 What's changed since 1.11.2
 
@@ -37,7 +138,7 @@ What's changed since 1.11.2
 * 將 SEE10 runtime 版本進版到 1.2.0
 
 
-# [1.11.2] - 2026-04-14
+## 🔖 [1.11.2] - 2026-04-14
 
 What's changed since 1.11.1
 
@@ -70,7 +171,7 @@ What's changed since 1.11.1
 **♻️ 調整**
 
 
-# [1.11.1] - 2026-04-05
+## 🔖 [1.11.1] - 2026-04-05
 
 What's changed since 1.11.1
 
@@ -82,7 +183,7 @@ What's changed since 1.11.1
 
 **♻️ 調整**
 
-# [1.11.0] - 2026-04-01
+## 🔖 [1.11.0] - 2026-04-01
 
 What's changed since 1.10.4
 
@@ -110,7 +211,7 @@ feat(see10): 強化 runtime 控制、封裝流程、文件內容與版控清理
 * 重構 SuperCarter 的 SEE 指令解析流程，不再將 camera_id 固定為 cam0
 * 支援 camN、數字別名與 all 等相機目標寫法
 
-# [1.10.4] - 2026-03-25
+## 🔖 [1.10.4] - 2026-03-25
 
 What's changed since 1.10.3
 
@@ -126,7 +227,7 @@ What's changed since 1.10.3
 * 移除功能檢測SC_FW, SC_HW測試項目
 * 調整功能檢測 Sampletest Volspec 的位置
 
-# [1.10.3] - 2026-03-20
+## 🔖 [1.10.3] - 2026-03-20
 
 What's changed since 1.10.2
 
@@ -141,7 +242,7 @@ What's changed since 1.10.2
 **♻️ 調整**
 
 
-# [1.10.2] - 2026-03-16
+## 🔖 [1.10.2] - 2026-03-16
 
 What's changed since 1.10.1
 
@@ -175,7 +276,7 @@ What's changed since 1.10.1
 * 修正 ID 30 為固定 CL-200A發送介面
 
 
-# [1.10.1] - 2026-03-09
+## 🔖 [1.10.1] - 2026-03-09
 
 What's changed since 1.10.0
 
@@ -196,7 +297,7 @@ What's changed since 1.10.0
 * 移除關於功能檢測報告格式中 3 : Label function的項目
 
 
-# [1.10.0] - 2026-03-05
+## 🔖 [1.10.0] - 2026-03-05
 
 What's changed since 1.9.8
 
@@ -236,7 +337,7 @@ What's changed since 1.9.8
 
 * 修改 IMonitorStepHandler 繼承的寫法
 
-# [1.9.8] - 2026-02-05
+## 🔖 [1.9.8] - 2026-02-05
 
 What's changed since 1.9.6
 
@@ -250,7 +351,7 @@ What's changed since 1.9.6
 **♻️ 調整**
 
 
-# [1.9.7] - 2026-02-03
+## 🔖 [1.9.7] - 2026-02-03
 
 What's changed since 1.9.6
 
@@ -272,7 +373,7 @@ What's changed since 1.9.6
 **♻️ 調整**
 
 
-# [1.9.6] - 2026-01-30
+## 🔖 [1.9.6] - 2026-01-30
 
 What's changed since 1.9.5
 
@@ -285,7 +386,7 @@ What's changed since 1.9.5
 **♻️ 調整**
 
 
-# [1.9.5] - 2026-01-23
+## 🔖 [1.9.5] - 2026-01-23
 
 What's changed since 1.9.4
 
@@ -302,7 +403,7 @@ What's changed since 1.9.4
 
 * chore: ReportViewer format
 
-# [1.9.4] - 2026-01-22
+## 🔖 [1.9.4] - 2026-01-22
 
 What's changed since 1.9.3
 
@@ -322,7 +423,7 @@ What's changed since 1.9.3
 * 修改 COM baudrate 顯示與設定的方式
 
 
-# [1.9.3] - 2026-01-05
+## 🔖 [1.9.3] - 2026-01-05
 
 What's changed since 1.9.2
 
@@ -336,7 +437,7 @@ What's changed since 1.9.2
 * 修改 sampletest 觸控的中間座標的規格
 
 
-# [1.9.3] - 2026-01-05
+## 🔖 [1.9.3] - 2026-01-05
 
 What's changed since 1.9.2
 
@@ -351,7 +452,7 @@ What's changed since 1.9.2
 
 
 
-# [1.9.2] - 2025-12-18
+## 🔖 [1.9.2] - 2025-12-18
 
 What's changed since 1.9.1
 
@@ -367,7 +468,7 @@ What's changed since 1.9.1
 **♻️ 調整**
 
 
-# [1.9.1] - 2025-12-15
+## 🔖 [1.9.1] - 2025-12-15
 
 What's changed since 1.9.0
 
@@ -387,7 +488,7 @@ What's changed since 1.9.0
 
 
 
-# [1.9.0] - 2025-11-24
+## 🔖 [1.9.0] - 2025-11-24
 
 What's changed since 1.7.28
 
@@ -410,7 +511,7 @@ What's changed since 1.7.28
 * 移除說明的頁面
 
 
-# [1.7.22] - 2025-09-30
+## 🔖 [1.7.22] - 2025-09-30
 
 What's changed since 1.7.21
 
@@ -427,7 +528,7 @@ What's changed since 1.7.21
 
 
 
-# [1.7.21] - 2025-09-19
+## 🔖 [1.7.21] - 2025-09-19
 
 What's changed since 1.7.18
 
@@ -456,7 +557,7 @@ What's changed since 1.7.18
 * 調整 Testbench 標題位置
 * 移除 功能檢測初期電壓顯示
 
-# [1.7.7] - 2025-08-11
+## 🔖 [1.7.7] - 2025-08-11
 
 What's changed since 1.7.5
 
@@ -496,7 +597,7 @@ What's changed since 1.7.5
 
 * 調整 sampletest 測試的開關機制
 
-# [1.7.5] - 2025-08-05
+## 🔖 [1.7.5] - 2025-08-05
 
 What's changed since 1.7.4
 
@@ -519,7 +620,7 @@ What's changed since 1.7.4
 
 **♻️ 調整**
 
-# [1.7.4] - 2025-08-04
+## 🔖 [1.7.4] - 2025-08-04
 
 What's changed since 1.6.48
 
@@ -542,7 +643,7 @@ What's changed since 1.6.48
 
 
 
-# [1.6.51] - 2025-07-28
+## 🔖 [1.6.51] - 2025-07-28
 
 What's changed since 1.6.48
 
@@ -583,7 +684,7 @@ What's changed since 1.6.48
 UCS_DQA Supercarrier 2.0_20250724.xlsx
 
 
-# [1.6.48] - 2025-07-15
+## 🔖 [1.6.48] - 2025-07-15
 
 What's changed since 1.6.43
 
@@ -624,7 +725,7 @@ What's changed since 1.6.43
 * Fited: TestBench TargetIMG function.
 * Refactor: Testbench outputdata interface
 
-# [1.6.44] - 2025-06-27
+## 🔖 [1.6.44] - 2025-06-27
 
 What's changed since 1.6.43
 
@@ -650,7 +751,7 @@ What's changed since 1.6.43
 * chore: adjust gitignore
 
 
-# [1.6.42] - 2025-06-17
+## 🔖 [1.6.42] - 2025-06-17
 
 What's changed since 1.6.41
 
@@ -679,7 +780,7 @@ What's changed since 1.6.41
 * 移除SH85 卡控項目
 
 
-# [1.6.41] - 2025-06-04
+## 🔖 [1.6.41] - 2025-06-04
 
 What's changed since 1.6.40
 
@@ -709,7 +810,7 @@ What's changed since 1.6.40
 * 調整 TestBench 硬體頁面的排版
 
 
-# [1.6.40] - 2025-05-21
+## 🔖 [1.6.40] - 2025-05-21
 
 What's changed since 1.6.39
 

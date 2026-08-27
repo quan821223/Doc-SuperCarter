@@ -1,4 +1,4 @@
-site_name: SuperCarter Documentation
+site_name:  DQA Super-series  Documentation
 site_description: SuperCarter 文件網站與變更紀錄
 site_author: SuperCarter Team
 site_url: https://quan821223.github.io/Doc-SuperCarter/
@@ -54,14 +54,17 @@ nav:
   - 測試方案:
       - 光學方案: opticaltest/opticaltest.md
   - 補充文件 👾:
-      - SuperEagleEye (SEE_1.0): see10-supplemental-notes.md
+      - SuperEagleEye (SEE_1.0): plugindoc/see10-supplemental-notes.md
+      - TouchPad (2.0): plugindoc/TouchPad-操作手冊.md
   - 測試報表:
       - Report Viewer 使用說明: TestResultViewer/ReportViewer使用說明.md
   - FAQ:
       - 常見問題: faq/faq.md
       - 名詞解釋: faq/glossary.md
   - 更新日誌:
-      - CHANGELOG: CHANGELOG/CHANGELOG.md
+      - SuperCarter: CHANGELOG/CHANGELOG.md
+      - SuperEagleEye: CHANGELOG/see10-CHANGELOG.md
+      - TouchPad: CHANGELOG/tpa-CHANGELOG.md
   - 問題回報:
       - GitHub Issues: support/report-issue.md
 
