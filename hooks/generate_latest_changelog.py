@@ -9,7 +9,9 @@ DOCS_DIR = ROOT / "docs"
 CHANGELOG_PATH = DOCS_DIR / "CHANGELOG" / "CHANGELOG.md"
 INDEX_SNIPPET_MARKER = '--8<-- "_generated/latest-changelog.md"'
 
-RELEASE_HEADING_RE = re.compile(r"^#{1,2} \[(?P<version>[^\]]+)\] - (?P<date>\d{4}-\d{2}-\d{2})\s*$")
+RELEASE_HEADING_RE = re.compile(
+    r"^#{1,2}\s+.*?\[(?P<version>[^\]]+)\]\s+-\s+(?P<date>\d{4}-\d{2}-\d{2})\s*$"
+)
 
 
 def extract_latest_release(markdown: str) -> tuple[str, str]:
