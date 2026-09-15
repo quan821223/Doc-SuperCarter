@@ -75,6 +75,10 @@
 %USERPROFILE%\Documents\SuperCarter\result
 ```
 
+## Log 裡一直看到 CAS40Host / gRPC "waiting for reconnect"
+
+這是 CAS40Host 監控服務背景嘗試連線的訊息。如果現場沒有接 CAS40 設備，可以到「設定 > Camera」把 CAS40Host 服務開關關閉（預設就是關閉），就不會再持續產生這類噪音 log。
+
 ## 腳本放在哪裡
 
 目前腳本主要放在：

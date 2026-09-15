@@ -65,3 +65,7 @@ SuperCarter 支援的另一種設備類型，可在命令庫與設備連線管�
 ## Communication Log
 
 通訊紀錄檔，主要記錄設備連線、傳送、接收等過程，方便追查設備未回應或協定異常問題。
+
+## CAS40Host
+
+SuperCarter 用來串接 KONICA MINOLTA CA-S40 / CA-SDK2 色彩分析儀的背景服務，透過本機 gRPC（`127.0.0.1:50052`）與主程式溝通。可在「設定 > Camera」開關是否啟用；未使用 CAS40 設備的站點建議保持關閉，避免背景持續嘗試重新連線產生噪音 log。

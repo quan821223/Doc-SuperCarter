@@ -49,6 +49,7 @@ nav:
       - 問題排除: connection/troubleshooting.md
   - 監控與資料:
       - 即時監控: monitoring/live-monitor.md
+      - 樹莓派監控: monitoring/raspberrypi-monitor.md
       - Logging: monitoring/logging.md
       - CSV 輸出: monitoring/csv-export.md
   - 測試方案:

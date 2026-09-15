@@ -9,20 +9,32 @@
 
 - （尚未釋出的功能請記在此處）
 
+---
+## 🔖 [1.12.3] - 2026-09-14
+
 **✨ 新增**
 
 * feat(Config): 新增 `UseConfigSoftwareVersion` 開關（`SystemInfo`），預設關閉時一律採用軟體內建版本號；開啟後改讀 appsettings.json 內的 `SoftwareVersion` 欄位
 * feat(TestBench): 新增折疊角度設定命令同步流程，SC 端送出 `FA 57 00~03 0B 00 [角度]` 且啟用 SyncPoint 時，會透過 SE 端輪詢 `DA 52 0B 00 00`，直到所有 active channel 到位或超時
 * feat(TestBench): 新增 `DA 0B` 折疊角度到位狀態解析，將 6 channel 到位結果彙整為 `AllClosed` / `NotYet` 並寫入已啟用 SC 列的 Touch raw data 欄位，供 CSV 輸出
+* feat(Settings): Settings > Camera 新增 CAS40Host 監控服務開關（預設關閉），避免未使用 CAS40 設備的站點整場持續產生 gRPC "waiting for reconnect" 噪音
+* feat(Testbench): 左側工具欄新增「樹莓派監控」頁籤，內嵌 WebView2 瀏覽器直接顯示樹莓派上的內部網頁；頁籤內建齒輪圖示可設定/儲存樹莓派 IP、Port（寫回 appsettings.json），並附上求助按鈕開啟手動網路設定教學視窗（含步驟截圖）
 
 **🐞 修復**
 
 * fix(Config): 修正 Debug 模式下啟動時會強制把 appsettings.json 的 `SoftwareVersion` 蓋回程式碼寫死版本號的問題，導致手動修改設定檔版本號永遠無效（移除 `#if DEBUG` 強制覆寫邏輯）
 * fix(TestBench): 修正折疊角度狀態輪詢回應格式判斷，改依實際 `DA 0B [DLC] [CH1..CH6] 0D 0A` 共 11 bytes 解析 channel 狀態
+* fix(Testbench): 修正 `RefreshPorts` 內 `IsLockStatus` 重置邏輯為指派非比較，會多餘觸發屬性通知的問題
+* fix(Settings): 修正「設定」視窗被主視窗蓋住後再次點擊沒有反應的問題，改為將既有視窗帶到最上層，而非每次都重建新視窗實例
+* fix(Testbench): 修正 CSV 被其他程式（例如 Excel）打開時彈出阻塞 MessageBox 把背景執行緒卡死的問題，改為寫 log，並在寫入衝突時自動切換新檔名繼續紀錄，不中斷量測
 
 **♻️ 調整**
 
 * refactor(Config): 重構 `App.xaml.cs` 設定檔載入流程，統一為單一入口 `LoadConfiguration()`，依「檔案不存在／整份無法解析／部分欄位缺漏」三種狀態分別處理：缺漏欄位才補上軟體預設值，完全正常的檔案不再被重新寫入；並移除重複、邏輯較弱且會互相覆蓋結果的舊版 `LoadConfig()` / `SaveConfig()`
+* chore(Testbench): `LockDeviceConfigView`、監控啟動/停止流程加入 Origin/Action/Trigger/ThreadId 結構化 log 以利追蹤
+* chore(Testbench): CSV 寫入前後加上 500ms 門檻的耗時 log，方便定位是寫檔本身卡住還是上游排隊延遲
+* docs: 新增 lessons-learned 文件，記錄 CBM 2 秒迴圈逾時與 CSV 寫入卡死的排查案例
+* chore: SoftwareVersion 更新至 1.12.3
 
 ---
 ## 🔖 [1.12.1] - 2026-08-08
