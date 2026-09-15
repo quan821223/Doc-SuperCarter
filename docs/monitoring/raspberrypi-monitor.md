@@ -34,6 +34,48 @@
 
 如果不知道怎麼設定，可以直接點頁籤上的 **「?」求助按鈕**，會跳出教學視窗，內含逐步操作說明與截圖。
 
+### 操作流程如下
+
+#### 步驟 1：開啟網路連線清單
+按下鍵盤 Win + R，輸入 ncpa.cpl，按 Enter。
+![](./img_raspberrypi-monitor/raspberry_guidance_ncpa_cpl.png)
+
+#### 步驟 2：找到接樹莓派的網卡
+
+找到接上樹莓派網路線後顯示「已連線」的那張網卡（🚨通常跟你平常上網用的 Wi-Fi 或另一張網卡不同）
+
+![](./img_raspberrypi-monitor/raspberry_guidance_connected.png)
+
+
+#### 步驟 3：開啟內容 (Properties)
+
+在那張網卡上按右鍵 → 內容 (Properties)。
+![](./img_raspberrypi-monitor/raspberry_guidance_clickedproperties.png)
+
+#### 步驟 4：開啟 TCP/IPv4 設定
+
+在清單裡找到「網際網路通訊協定第 4 版 (TCP/IPv4)」，雙擊它。
+![](./img_raspberrypi-monitor/raspberry_guidance_DoubleClickIPv4.png)
+
+#### "步驟 5：開啟進階設定
+
+ 不論目前是「自動取得 IP 位址」還是已經手動填了 IP，都先點右下角的「進階 (Advanced...)」按鈕。
+![](./img_raspberrypi-monitor/raspberry_guidance_ChangedIP.png)
+
+#### 步驟 6：新增第二組 IP 位址
+
+在「IP 位址」欄位按「新增 (Add...)」，輸入：
+IP 位址：192.168.1.30 / 子網路遮罩： 255.255.255.0 按「新增」後，一路按確定關閉所有視窗即可。
+![](./img_raspberrypi-monitor/raspberry_guidance_advence_add.png)
+![](./img_raspberrypi-monitor/raspberry_guidance_enterIP.png)
+
+#### 步驟 7：驗證是否設定成功
+
+接上樹莓派後，打開命令提示字元（cmd），輸入 ping 192.168.1.29，能 ping 通就代表設定生效。
+接著回到 SuperCarter 的樹莓派監控頁面，應該就能正常顯示畫面了。
+![](./img_raspberrypi-monitor/raspberry_guidance_addip.png)
+
+
 ## 連線失敗時
 
 如果畫面顯示「無法連線，請確認網路設定與樹莓派 IP/Port 是否正確」：
