@@ -46,6 +46,7 @@ nav:
       - 支援設備: connection/supported-devices.md
       - 自動偵測: connection/auto-detect.md
       - COM 管理: connection/com-management.md
+      - TCP 連線管理: connection/tcp-management.md
       - 問題排除: connection/troubleshooting.md
   - 監控與資料:
       - 即時監控: monitoring/live-monitor.md

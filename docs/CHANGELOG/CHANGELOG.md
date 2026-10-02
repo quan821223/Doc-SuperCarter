@@ -7,7 +7,10 @@
 
 ## 🔖 [Unreleased]
 
-- （尚未釋出的功能請記在此處）
+**✨ 新增**
+
+* feat(Device): 設備連線新增 TCP Client / TCP Server 通訊類型（`CommunicationType.TCPClient` / `TCPServer`），設定頁下拉選單可選擇 TCP-C（手動輸入遠端 IP/Port 主動連線）或 TCP-S（選擇本機網卡 + 監聽 Port，等待單一 client 連入）
+* feat(Device): 新增 `TcpClientCommunicationHandler` / `TcpServerCommunicationHandler`，收發資料沿用既有序列埠的 0x0D 0x0A 結尾 + timeout 機制，並串接進 `MultipleCommunicationManager` 連線管理流程
 
 ---
 ## 🔖 [1.12.4] - 2026-09-18
