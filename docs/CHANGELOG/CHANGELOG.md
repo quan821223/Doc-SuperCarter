@@ -1,4 +1,4 @@
-﻿# 📦 CHANGELOG - SuperCarter
+# 📦 CHANGELOG - SuperCarter
 > from AMSC
 > 所有顯著變更都會記錄在此檔案中。  
 > 本專案遵循 [Semantic Versioning](https://semver.org/lang/zh-TW/) 版本規範。
@@ -7,10 +7,52 @@
 
 ## 🔖 [Unreleased]
 
+**🐞 修復**
+
+* fix(SampleTest): 版本類測試項目（`Check_FIDM_PNpartnumber_version`／`Check_FIDM_HW_version`／`Check_FIDM_SW_version`／`Check_FIDM_Bootloader_version`／`Check_TCON_FW_version`／`Check_Touch_FW_version`／`Check_Display_LCM_version`／`Check_FIDM_app_version_version`）、`Check_SC_DTC`、No.40 左轉燈（`Check_LeftTurnLamp_No40`）原本完全沒有把 send/receive 封包記錄到 NLog，通訊異常時無法回溯；新增 `SampleTestEventCollection.LogCommunicationPacket`，統一寫入既有的 `CommunicationLog` NLog target，payload 內含 `TestId`/`TestName` 方便追溯
+* fix(SampleTest): `init_function` 裡 SC/SE HW·FW 版本查詢原本只記錄 Send、沒有記錄 Receive，補上缺少的 Receive 記錄
+
+**♻️ 調整**
+
+* refactor(SampleTest): `HmfInteractiveModel.Archive`（報告歸檔檔名）改為包含客戶（`strCustomer`）、FIDM 序號（`FIDM_SERIAL_number`）、ID 碼（`strIDnumber`），並改用 `TestDate` 而非系統時間作為日期來源，格式改為 `SC_SR_{客戶}_{Project}_{FIDM序號}_{SampleID}_{型號}_{ID碼}_{TestDate yyyyMMddHH}_en`
+* chore: SoftwareVersion 更新至 1.13.4
+
+---
+## 🔖 [1.13.1] - 2026-10-30
+
+**✨ 新增**
+
+* feat(SampleTest): 新增 No.40 TCP Client 左方向燈人工檢測項目（`Check_LeftTurnLamp_No40`，`TestId = 0x04FA000C`）
+* 執行時確認 No.40 為 `192.168.1.29:5023` 且已連線；未連線時可選擇重試或結束
+* 連線成功後發送 `CAN SEND RDCU_Li_SaftLiSt RDCU_LturnlampOutputstatus=1 CH=vcan0`（含 CRLF），再由使用者確認左方是否開啟並判定 Pass/Fail
+
+**♻️ 調整**
+
+* chore: SoftwareVersion 更新至 1.13.1
+
+---
+## 🔖 [1.13.0] - 2026-10-27
+
 **✨ 新增**
 
 * feat(Device): 設備連線新增 TCP Client / TCP Server 通訊類型（`CommunicationType.TCPClient` / `TCPServer`），設定頁下拉選單可選擇 TCP-C（手動輸入遠端 IP/Port 主動連線）或 TCP-S（選擇本機網卡 + 監聽 Port，等待單一 client 連入）
 * feat(Device): 新增 `TcpClientCommunicationHandler` / `TcpServerCommunicationHandler`，收發資料沿用既有序列埠的 0x0D 0x0A 結尾 + timeout 機制，並串接進 `MultipleCommunicationManager` 連線管理流程
+* feat(SampleTest): 在「全選」旁新增「恢復預設排序」按鈕（`ResetTestItemOrderCommand`），可單純把 `Model.TestItems` 的順序恢復成程式預設順序，不影響目前的勾選狀態與規格上下限
+* feat(SampleTest): 再新增「恢復排序」按鈕（`RestoreConfigOrderCommand`），依目前設定檔記錄的順序（`Model.lsTestItems`）恢復 `Model.TestItems` 排序，同樣不影響勾選狀態與規格上下限；若設定檔記錄的測試項目與目前程式版本對不上，會跳出提醒並記錄 log
+* feat(SampleTest): 測試項目可在「詳細設定」對話框選擇執行方式為「連結 Python 腳本」（新增「新增自訂測試項目」按鈕＋`TestItemDetailDialog`），執行時依 TestId 自動查找對應腳本改呼叫判斷 Pass/Fail，不影響原本維持原生 C# 執行方式的既有測試項目；詳見提案文件「方向 A」
+* feat: 新增「Robot Framework 預覽（PoC）」視窗（工具選單），示範 C# 當 Robot Framework 官方 Remote Library（XML-RPC）伺服器、人工確認對話框照舊、結果透過 Listener 回報並輸出報告的端到端最小可行版；完全獨立於既有 Sample Test 畫面，詳見提案文件「方向 B」
+
+**🐞 修復**
+
+* fix(SampleTest): 修正 Sample Test 測試項目清單（`Model.TestItems`）在拖曳排序後，執行測試（`ExecuteCancelTestProgram`）會被重置回預設順序的問題；新增 `SampleTestItemOrderMerger` 負責把使用者排序套用回重建後的測試項目清單，Setup/Teardown 項目仍固定在執行序列頭尾
+* fix(SampleTest): 匯入 YAML 設定檔（`ImportSampleTestConfigCommand`）時，現在會一併套用設定檔中記錄的測試項目順序；若設定檔與目前程式版本的測試項目不完全一致（新增/刪除/TestId 對不上），會盡量合併並跳出提醒對話框，同時記錄說明文字到 log
+* fix(SampleTest): 修正 `PythonLinkedTestExecutor` 呼叫連結的 Python 腳本時沒有強制指定編碼的問題，繁中 Windows 上 Python 預設 stdout 是 `cp950`，腳本印出的中文訊息會變亂碼；改成固定走 UTF-8（不帶 BOM）並用 `PYTHONIOENCODING=utf-8` 強制 Python 子行程也用 UTF-8
+* fix(SampleTest): 修正方向 A / 方向 B 的腳本查找只能靠 GitHub 同步快取（`TestScriptRepositorySync`）、本機完全沒有落地位置的問題；改成本機優先、GitHub 同步快取墊底，且建置時會自動把 `tools/PythonLinkedTestItem`、`tools/RobotFramework` 複製進 `bin/Debug`／`bin/Release` 底下的 `TestScripts/`，使用者不需要每次都連網從 GitHub 拉
+
+**♻️ 調整**
+
+* refactor(SampleTest): 版本識別改為以使用者輸入的目標字串搜尋解碼後的完整 RX payload（`RxPayloadContainsExpected`）；RX 即使夾帶 header、checksum 或其他參數，只要包含目標值即判定 Pass（套用項目：FIDM PN、FIDM HW (PCBA)、FIDM SW、FIDM bootloader、TCON FW、Touch FW、Display LCM；空白目標仍判定 Fail，字串比對維持大小寫相符）
+* chore: SoftwareVersion 更新至 1.13.0
 
 ---
 ## 🔖 [1.12.4] - 2026-09-18

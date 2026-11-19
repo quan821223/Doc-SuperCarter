@@ -55,6 +55,8 @@ nav:
       - CSV 輸出: monitoring/csv-export.md
   - 測試方案:
       - 光學方案: opticaltest/opticaltest.md
+      - Sample Test TestItems 流程: sampletest/testitems-flow.md
+      - Python 測試項目方案（提案）: sampletest/python-testcase-proposal.md
   - 補充文件 👾:
       - SuperEagleEye (SEE_1.0): plugindoc/see10-supplemental-notes.md
       - TouchPad (2.0): plugindoc/TouchPad-操作手冊.md
