@@ -7,15 +7,23 @@
 
 ## 🔖 [Unreleased]
 
+---
+## 🔖 [1.13.6] - 2026-11-23
+
 **🐞 修復**
 
 * fix(SampleTest): 版本類測試項目（`Check_FIDM_PNpartnumber_version`／`Check_FIDM_HW_version`／`Check_FIDM_SW_version`／`Check_FIDM_Bootloader_version`／`Check_TCON_FW_version`／`Check_Touch_FW_version`／`Check_Display_LCM_version`／`Check_FIDM_app_version_version`）、`Check_SC_DTC`、No.40 左轉燈（`Check_LeftTurnLamp_No40`）原本完全沒有把 send/receive 封包記錄到 NLog，通訊異常時無法回溯；新增 `SampleTestEventCollection.LogCommunicationPacket`，統一寫入既有的 `CommunicationLog` NLog target，payload 內含 `TestId`/`TestName` 方便追溯
 * fix(SampleTest): `init_function` 裡 SC/SE HW·FW 版本查詢原本只記錄 Send、沒有記錄 Receive，補上缺少的 Receive 記錄
+* fix(SampleTest): Setup（`init_function`）／Teardown（`Check_PowerSupply_Poweroff`）在切換 FIDM/Echo 的 Normal／Sleep 模式前，補上「先開電源並等待穩定」的時序，避免裝置還沒上電就收到模式切換指令
+* fix(SampleTest): `SetSCPowermodeStatus`、電源供應器送指令（`OUTPut:STATe ON`/`APPLy ...`）補上 NLog 封包記錄；修正 `SetSCPowermodeStatus` 的 `Normal` 分支裡，SC1/SC2/SC3 的 NLog 記錄誤把訊息寫成 `"SC1/2/3 Sleep"`、RawData 也記成 Sleep 指令 bytes 的問題（應為 Normal 指令與對應 bytes）
+* fix(SampleTest): No.40 左轉燈人工確認對話框文字修正為「左方向燈是否打開？」
 
 **♻️ 調整**
 
 * refactor(SampleTest): `HmfInteractiveModel.Archive`（報告歸檔檔名）改為包含客戶（`strCustomer`）、FIDM 序號（`FIDM_SERIAL_number`）、ID 碼（`strIDnumber`），並改用 `TestDate` 而非系統時間作為日期來源，格式改為 `SC_SR_{客戶}_{Project}_{FIDM序號}_{SampleID}_{型號}_{ID碼}_{TestDate yyyyMMddHH}_en`
-* chore: SoftwareVersion 更新至 1.13.4
+* refactor(SampleTest): Setup/Teardown 測試項目新增 `RequiredPowerMode`（`DeviceState.Normal`／`DeviceState.Sleep`），改用 `SampleTestItem_UCS.RequiredPowerMode` + `CheckTeststate` 的通用模式切換機制，取代 `init_function` 內原本寫死呼叫 `SetSCPowermodeStatus(Normal)` 的做法
+* refactor(Device): Super Echo 感測器（`SensorBinding`）→ TX 通道綁定邏輯，改成依實際連接的 SuperCarrier 數量（1/2/3 顆）分別套用固定分配規則；核心邏輯抽成可單獨測試的 `TestBenchDevicePropertiesStatueViewModel.ApplySensorBindings`，並補上陣列邊界保護（3 顆 SuperCarrier 且每顆 3 個 TX 都 Active 時，原本會因為 SensorBindings 數量不足發生 IndexOutOfRange，現在會安全跳過超出範圍的分配）；新增測試 `TestBenchDevicePropertiesStatueViewModel_SensorBindingTests`
+* chore: SoftwareVersion 更新至 1.13.6（1.13.4／1.13.5 未單獨發布）
 
 ---
 ## 🔖 [1.13.1] - 2026-10-30
