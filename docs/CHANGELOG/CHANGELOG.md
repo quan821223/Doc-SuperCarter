@@ -8,6 +8,23 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.14.0] - 2026-11-26
+
+**✨ 新增**
+
+* feat(Testbench): Error Handling Policy 新增可勾選的「偵測指標」清單（目前為 DTC），任一 TX 通道、任一 DUT 回報 NG 即累計一次錯誤；ThresholdStop 門檻改為整個監控執行期間累計（不再每個 MainLoop 重置），達到門檻或 StopImmediately 時自動停止監控迴圈，並同步寫入 NLog 記錄、彈出提示訊息、即時顯示目前錯誤累計數/門檻。新增 `MonitorErrorPolicyEngine`／`MonitorErrorPolicyCoordinator`／`DtcErrorIndicatorDetector` 等可獨立測試的核心類別，並補上對應單元測試與軟體整合測試
+
+**🐞 修復**
+
+* fix(Testbench): 修正 `TestBenchViewModel.IsThresholdPolicySelected` 判斷條件錯誤比對 `ContinueExecution` 而非 `ThresholdStop` 的問題
+* fix(Testbench): DTC 自動停止偵測到異常後，監控迴圈實際上沒有真的停下來——`StopImmediately()` 呼叫的 `MonitorExecutionEngine.CancelRunningStep()` 只是設一個沒人檢查的旗標，完全沒作用。改為 `RunAsync` 自己建立連結用的 `_executionCts` 並傳給執行迴圈，`StopImmediately()` 改成直接取消它，讓手動停止與 DTC 自動停止都能真正中斷監控迴圈
+* fix(Testbench): DTC 自動停止跳出的提示視窗原本用會搶焦點、阻斷 UI 執行緒的 `MessageBox.Show`，改成跟專案裡其他提示一致的非阻斷 toast 通知，不再搶走使用者正在做的操作
+
+**♻️ 調整**
+
+* chore: SoftwareVersion 更新至 1.14.0
+
+---
 ## 🔖 [1.13.6] - 2026-11-23
 
 **🐞 修復**
