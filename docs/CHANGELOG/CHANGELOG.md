@@ -8,6 +8,13 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.14.2] - 2026-11-27
+
+**🐞 修復**
+
+* fix(Testbench): DTC 自動停止的提示視窗實機測試時完全沒跳出來——根因是門檻設 1 時，監控迴圈還沒真正停下來之前，佇列裡其他 TX 通道的 NG 封包陸續被處理到，`MonitorErrorPolicyEngine.RecordErrorAndShouldStop()` 每一筆都回報「該停了」，造成 230 毫秒內連環觸發 3 次自動停止流程（3 次 toast、3 次 CSV 補寫），`Notification.Wpf` 無法乾淨處理瞬間連續 3 次呼叫，視覺上像完全沒跳出來，CSV 也因此看起來像連續出現好幾筆 NG。已在 `MonitorErrorPolicyCoordinator` 新增一次性鎖，同一次監控執行期間自動停止只會真正觸發一次
+
+---
 ## 🔖 [1.14.1] - 2026-11-27
 
 **🐞 修復**
