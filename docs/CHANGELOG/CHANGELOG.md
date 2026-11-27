@@ -8,6 +8,18 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.14.1] - 2026-11-27
+
+**🐞 修復**
+
+* fix(Testbench): DTC 自動停止觸發時，造成停止的那一筆資料沒有流進 CSV——CSV 寫入靠另一組 `OP_type.Dataouput` 封包觸發，跟 DTC 判定走的是不同非同步路徑，`StopImmediately()` 取消執行迴圈與分析執行緒時，觸發錯誤那一輪的 Dataoutput 封包很可能還沒被處理到就被取消掉。改為偵測到該停止時，在取消前先補寫這筆資料
+* fix(Testbench): `TBenchCommunicationResultHandler.Append` 包住整條封包解析（含 DTC 判定→自動停止提示視窗）的 `catch (Exception)` 原本完全沒記錄例外內容，任何例外都會被無聲吞掉。補上完整的例外訊息與堆疊記錄
+
+**♻️ 調整**
+
+* chore: SoftwareVersion 更新至 1.14.1
+
+---
 ## 🔖 [1.14.0] - 2026-11-26
 
 **✨ 新增**
