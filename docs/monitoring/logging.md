@@ -49,6 +49,24 @@ Error Log 主要用來記錄：
 
 當使用者回報程式異常時，這通常是第一個應該查看的地方。
 
+## 通訊異常日誌（1.15.2 起）
+
+監控測試每次執行都會在 CSV 旁邊建立一份**同檔名、副檔名 `.txt`** 的通訊異常日誌。沒有異常時只有表頭；CSV 換檔後，之後的異常寫進新檔名對應的 txt。
+
+只記錄三種狀況：
+
+- `TIMEOUT`：RX 未回應。
+- `FORMAT_ERROR`：格式錯誤，說明以 `INCOMPLETE:`、`MISMATCH:`、`LENGTH_ERR:` 開頭。
+- `NAK(0xEC)`：裝置回否定回應，說明附上收到的封包與錯誤碼的完整說明。
+
+每一行的格式：
+
+```text
+時間 | 類型 | 裝置 | 流程位置 | 指令名稱 | TX | RX | 說明
+```
+
+SuperCarrier 自己的指令寫進該 SC 的日誌；SuperEcho、電源供應器等共用裝置寫進每一份日誌。對應的 CSV 欄位標記見 [CSV 輸出](csv-export.md)。
+
 ## Performance Log
 
 Performance Log 用於記錄：

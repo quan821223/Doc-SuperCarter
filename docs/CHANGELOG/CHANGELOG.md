@@ -8,6 +8,44 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.15.2] - 2026-12-16
+
+> 1.15.1 是實機測試用的內部版本，沒有正式發布；1.15.0 之後的變更都列在 1.15.2。
+
+**✨ 新增**
+
+* feat(CanGateway): SuperCarrier 1.1 Pi5 Ethernet Protocol V1.2 控制頁面——CANoe 式介面（Measurement 工具列、Hardware Channel 卡＋Preflight、Symbol Explorer、Signal Watch、Hardware Config、Trace），主畫面導覽新增入口
+* feat(CanGateway): 按 Connect 時記住 Pi5 IP/Port（最近 8 筆）；Disconnect 或關閉 SuperCarter 前，先對還在送 Tx 的 Channel 送 STOP_CAN_TX；Python SDK 新增 `s.can`（set_signal/get_signal/status/start_tx/stop_tx）
+* feat(SampleTest): Python 測試腳本 session 執行環境（Named Pipe JSON-RPC、以邏輯裝置名稱取代 COM/TCP、前置條件由 C# 執行、量測點回填 Rawdata、逾時與兩段式取消），首個試點為「Function at Ubmax - Get Quiescent current (uA)」；Robot Framework 入口隱藏封存
+* feat(Testbench): CSV 異常標記取代一律顯示的 NA——`DISCONNECTED`、`TIMEOUT`、`INCOMPLETE`、`NAK(描述)`、`MISMATCH`、`LENGTH_ERR`、`OUT_OF_RANGE`、`TOUCH_*`；每次執行另產生與 CSV 同檔名的通訊異常日誌 `.txt`。規則見 `doc/Testbench-CommunicationAnomaly.md`
+
+**🐞 修復**
+
+* fix(Testbench): 觸控座標讀取改用 sync byte 掃描切 frame，支援一次讀到多筆或未對齊的緩衝區
+* fix(Testbench): 觸控座標只收完整 frame（66 bytes、DLC 0x3F、0D 0A 結尾），修正 CSV 觸控欄位大量 NA；ACK `C3 0D 0A` 不再每輪刷錯誤 log
+* fix(Testbench): 監控測試通訊異常處理（原 PR #47：重送補強、CSV 異常標記、通訊異常日誌）——#47 當時合併進 #46 的分支，沒有進到 develop，1.15.1 實機（2026-12-15）因此仍出現 191 列異常 NA。本次重新合入 develop，規則見 `doc/Testbench-CommunicationAnomaly.md`
+* fix(Testbench): 沒有回應或回應不完整時，先多等 300 ms 把晚到的 bytes 收完再決定要不要重送；實機 log 中逾時當下常只收到前半截（例 `FA 01`），直接重送會讓第一份回應錯位到下一個指令
+* fix(Testbench): CSV 的 `NAK` 標記帶上錯誤碼的簡短描述，例如 `NAK(格式錯誤)`、`NAK(I2C無ACK)`，依《UCS for Stress & DVPV_20260413》的負響應錯誤碼；完整說明寫在 log 與通訊異常日誌
+* fix(Testbench): 收到 `0xEC` 或回應 head byte 不符時，異常標記寫不進 CSV——解析器會把回應的 bytes 填進功能碼/TX（或不填），標記找不到對應欄位；改為依送出的封包決定欄位
+* fix(SampleTest): 功能檢測每個測試項目執行前，都會先清除目前所選 SuperCarrier 通訊介面的輸入與輸出暫存，避免上一個測項殘留的封包被下一個測項誤讀；清除失敗只記警告 log，不中斷該測項
+
+**♻️ 調整**
+
+* chore: 新增多 agent 協作規則（CLAUDE.md），一律走 PR，禁止直接推送 develop/main
+* chore: SoftwareVersion 更新至 1.15.2
+
+---
+## 🔖 [1.15.0] - 2026-12-02
+
+**🐞 修復**
+
+* fix(SampleTest): 每次開始測試前，先清除目前所選 SuperCarrier 通訊介面的輸入與輸出緩衝區，避免上一輪殘留封包干擾新一輪測試結果
+
+**♻️ 調整**
+
+* chore: SoftwareVersion 更新至 1.15.0
+
+---
 ## 🔖 [1.14.2] - 2026-11-27
 
 **🐞 修復**
