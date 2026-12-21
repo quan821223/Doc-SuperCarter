@@ -8,6 +8,59 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.15.5] - 2026-12-21
+
+**✨ 新增**
+
+* feat(HardwareConfig): 新增 Hardware Configuration（Stage 1）頁面：依 USB 晶片判斷後自動偵測 SuperCarrier／SuperEcho／Video Source／電源（GW PSW、Chroma 62000P，Serial 與 TCP），顯示各裝置狀態與配置示意（TX→CH 自動指派），依佈局規則 HC001～HC015 檢查後「確認並鎖定」；支援熱插拔、偵測進度條；鎖定後的配置即 Script Studio 的目前生效拓樸
+* feat(HardwareConfig): 人工覆寫 FW 回報錯誤的狀態（例：SuperEcho CH 有接卻回 NA，原因必填、記錄在鎖定快照）；模擬裝置可在沒有實機時跑完整流程
+* feat(HardwareConfig): 調試介面（鎖定後可用）：SuperEcho → SC1～3 → 電源 → 樹莓派 依序顯示；即時監看 meter、SuperEcho 各 CH 讀值與馬達控制、SuperCarrier BIST 畫面／亮度／電源模式／翻轉、電源設定電壓電流 OVP/OCP 與輸出開關（只用本軟體 SCPI 方言）、通訊 Trace
+* feat(HardwareConfig): 鎖定後硬體配置凍結（不可偵測、新增或移除）；COM／TCP 斷線顯示「連線異常」，確認是同一台裝置後自動恢復
+* feat(HardwareConfig): SuperEcho「對應 TX」可手動調整（選已使用的 TX 時兩個 CH 對調，可恢復自動對應）
+* feat(HardwareConfig): SuperCarrier TX 為 NA 時 Touch／ALS 跟著停用；Touch／ALS 改以 ON／OFF 顯示；SHT85 只保留 #1、#2
+* feat(Scpi): 電源 SCPI 方言庫 `config\ScpiDialects\*.scpi.json`，Stage 1 調試、Stage 2 Script Studio、Stage 3 執行共用；首次使用自動匯出內建方言為可編輯範例，Script Studio 可開啟資料夾與重新載入
+* feat(Scpi): 每個方言必須支援基本指令集（設定電壓／電流、OVP／OCP、讀電壓／電流、輸出 ON／OFF），缺少時不載入並列出缺少項目
+* feat(ScriptStudio): 依 `doc/UCS-Protocol` 補齊待確認的協定碼：feedback／WakeUp（`DA 52 0D 01|02`）、Current（`DA 52 0C 00`）、Diagnostic（`FA 52 {TX} 04 01`）、Brightness_RxSW（`FA 52 {TX} 01 01`）、Voltage_RxSW（`FA 52 {TX} 04 02`）、LED/PCB_RxSW（`FA 52 {TX} 04 03`）
+* feat(CanGateway): 升級至 SCR Ethernet Protocol V1.2 —— CAN 路數由 3 擴充為最多 6（CAN1～6），筆數依 Pi5 回傳動態處理不再寫死；支援一孔多路（雙通道卡）的 `3-1#2` 孔位寫法；孔位圖同一實體孔可顯示多路；START／STOP_CAN_TX、SET／GET_SIGNAL_VALUE 的 channel 可用 0 代表全部已接上
+* feat(CanGateway): 新增 V1.2 選用命令 HELP、GET_CAN_MACROS、RUN_CAN_MACRO（Hardware Config 分頁可列出並執行 DQA-PI 預錄 CAN 巨集、查命令說明）
+
+**🐞 修正**
+
+* fix(HardwareConfig): 配置檢查沒有錯誤時「確認並鎖定配置」仍無法按壓
+* fix(ScriptStudio): GW PSW-Multi 方言通道語法由 `, (1)` 改為手冊的 `,(@1)`；PSW-720 被誤判為單通道；Chroma 62000P `*IDN?` 判斷放寬為所有 620xxP 機型
+* fix(ScriptStudio): SuperCarrier／SuperEcho 的 HW、FW 版本指令子碼對調（SC HW=06、FW=07；SE HW=00、FW=01）
+* fix(ScriptStudio): Motor Status 改用文件的 `DA 52 03 00 00`（一次回傳 6 顆馬達狀態）
+* fix(CanGateway): CAN Gateway 畫面出現 `3-1#2` 無法對應 —— 原本只認 3 路、忽略每個 USB 孔的第 2 路；現正確處理 6 路雙通道配置
+
+**📝 文件與其他**
+
+* docs(UCS-Protocol): SuperEcho SHT85 溫濕度感測器更正為 2 組（#1、#2），#3 為筆誤；狀態封包 Data3 標為保留
+* chore: SoftwareVersion 更新至 1.15.5
+
+---
+## 🔖 [1.15.4] - 2026-12-17
+
+**✨ 新增**
+
+* feat(ScriptStudio): 新增 Test Script Studio（Stage 2 測試腳本設定）：Setup 表單（Pre-Condition、可命名 Block、7 大核心模組＋外部拍照擴充模組）⇄ 唯讀執行計畫（Logical／依拓樸 Expanded）雙模式；硬體需求自動推導並與 Stage 1 拓樸比對、使用者確認；SCPI 電源方言（GW PSW 單路／多路、Chroma 62012P、IEEE 488.2 通用＋外部 JSON）；即時驗證 E001～E016／W001～W009 與估時；共用指令 @Key、Ctrl+H 全部取代（預覽＋單步復原）、Undo/Redo；萬不得已的自訂插入指令以錨點補丁保存（Needs Review／Suspended／Orphaned）；`.scscript.json` Schema v2.0
+* feat(ScriptStudio): 電源 APPLY 的電流參數依手冊限制在額定輸出電流的 0%～105%，超出時執行計畫顯示警告
+* feat(ScriptStudio): Pre-Condition 版本紀錄新增 FIDM & SuperCarrier Version 8 項（FIDM PN/SN/Version、HW、SW(app+bootloader)、bootloader、app、TCON (TDDI) FW、Touch (TDDI) FW、LCM），指令 `FA 52 {TX} 00 xx`、每片 TX 各問一次；每項有勾選框決定是否詢問，預設全部詢問。原本的 Display SW/HW Version（子碼對調錯誤）由此取代
+
+---
+## 🔖 [1.15.3] - 2026-12-16
+
+**✨ 新增**
+
+* feat(Camera): 相機設定頁精簡為程式路徑、狀態與 Start see10／Stop see10／Refresh status／GUI 四個按鈕；GUI 按鈕在 see10 未執行時帶 `--gui` 啟動，已在執行則送 gRPC `OPEN_DASHBOARD`（see10 尚未支援時提示在 see10 視窗輸入 `gui`）
+* feat(Camera): 移除 Snapshot／錄影／開啟輸出資料夾按鈕與 Legacy Camera Script (tmp.py) 區塊；CAS40Host Runtime 設定移到獨立的 CAS40Host 分頁
+* chore(Camera): 隨附的相機模組 SuperEagleEye 更新為 1.4.1（相機模組不在 git 內，需另外放到 `bin\<Debug|Release>\dist\SuperEagleEye_dist`）
+
+**🐞 修復**
+
+* fix(SampleTest): 靜態電流測試項目（Ubmin/Ubnorm/Ubspec/Ubmax，含 Python 腳本版）量測前一律先喚醒、再進入睡眠，不再沿用上一個測項留下的睡眠狀態；喚醒與睡眠的等待時間沿用功能檢測設定「Power mode Entry Idle Time」的 Normal Mode／Sleep Mode
+* fix(SampleTest): 測試開始與每個測試項目執行前清除通訊暫存的範圍，從所選 SuperCarrier 擴大到已連線的 SuperEcho（靜態電流、感測器量測來源）與電源供應器
+
+---
 ## 🔖 [1.15.2] - 2026-12-16
 
 > 1.15.1 是實機測試用的內部版本，沒有正式發布；1.15.0 之後的變更都列在 1.15.2。

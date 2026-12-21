@@ -45,6 +45,7 @@ nav:
   - 設備連線:
       - 支援設備: connection/supported-devices.md
       - 自動偵測: connection/auto-detect.md
+      - 硬體配置（Stage 1）: connection/hardware-config.md
       - COM 管理: connection/com-management.md
       - TCP 連線管理: connection/tcp-management.md
       - 問題排除: connection/troubleshooting.md
