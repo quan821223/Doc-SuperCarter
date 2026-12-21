@@ -20,12 +20,14 @@ TCP 電源要先在裝置清單「新增 TCP」輸入 IP 與埠號。未鎖定�
 
 ## 配置規則與鎖定
 
-配置頁依規則檢查（代碼 HC001～HC017），有錯誤時無法鎖定：
+配置頁依規則檢查（代碼 HC001～HC018），有錯誤時無法鎖定：
 
-- 至少 1 台 SuperCarrier，且 SuperEcho 恰好 1 台；電源為選配（沒有只會警告）。
+- **至少要有 1 台認得的裝置**。可以只接電源供應器（例如只為了控制電源）、只接 SuperEcho 或只接 SuperCarrier；缺 SuperCarrier 或 SuperEcho 只會提醒。SuperEcho 最多 1 台。
 - SuperCarrier 編號可任意組合（例如 SC1＋SC3），但不可重複；多台 SC 的 Active TX 位置必須相同；TX 總數不超過 6。
 - TX 依 SC 編號、TX 由小到大自動對應到 SuperEcho CH1～CH6。被對應的 CH 的 Current／Feedback／Wakeup 模組與 SHT85 #1 必須是 Active。
 - TX 狀態為 NA 時，該 TX 的 Touch／ALS 一律為 OFF、不可修改。
+
+**角度功能**：不是每個產品都有翻轉機構。SuperCarrier 卡片右上角的「角度功能」有勾選時，調試介面才顯示角度控制並讀取角度；沒勾時完全不送角度指令，Script Studio 也視為沒有角度功能。鎖定後不可修改。
 
 **手動調整 CH 對應**：SuperEcho 的「對應 TX」可用下拉選單改；選到已經在別的 CH 的 TX 時，兩個 CH 會對調。按「恢復自動對應」回到預設。
 
@@ -42,8 +44,12 @@ TCP 電源要先在裝置清單「新增 TCP」輸入 IP 與埠號。未鎖定�
 鎖定後才能使用。依序顯示 SuperEcho、SC1～SC3、電源、樹莓派，可開啟即時監看並查看通訊 Trace：
 
 - **SuperEcho**：各 CH 電流／Feedback／Wakeup／光感／LED 讀值、SHT85、Chamber；馬達「轉一圈」、連續、停止；KL30 電源開關（`DA 57 00 {CH} 01/00`，切斷或恢復該路顯示器的電瓶供電）；LED。
-- **SuperCarrier**：BIST 畫面、亮度、電源模式、翻轉角度與各項讀值。
+- **SuperCarrier**：BIST 畫面、亮度、電源模式、翻轉角度（有勾角度功能時）與各項讀值。上方「全部 TX」可一次切換 BIST 畫面，以及 Normal／Sleep／Standby／Power Off（`FA 57 00 02 01/00/03/02`；Power Off 為關閉 SuperCarrier 電流路徑上的 Power Switch，防止 Sleep 漏電流）。每個 TX 列的電源按鈕送 `FA 57 {TX} 02 xx`。
 - **電源**：設定電壓／電流／OVP／OCP、輸出開關、清除保護、即時電壓電流。指令全部來自下方的 SCPI 方言。
+
+調試介面的通訊都在背景執行，各裝置並行讀取，畫面不會因為等待裝置回應而卡住。狀態為 NA 的模組不會被查詢。
+
+畫面寬度不足（例如小筆電）時，工具列、配置頁與調試介面會出現水平捲軸，不會擠掉欄位內容。
 
 ## 模擬裝置
 
