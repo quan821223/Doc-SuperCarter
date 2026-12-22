@@ -8,6 +8,40 @@
 ## 🔖 [Unreleased]
 
 ---
+## 🔖 [1.15.6] - 2026-12-21
+
+**⚡ 重要**
+
+* feat(HardwareConfig): 調試介面單一 TX 進入 Sleep 後，若整台機台所有 Active TX 都已睡眠，自動對 SuperEcho 送 `FA 57 00 02 00`（避免全部單獨睡眠後 SuperEcho 仍停在 Normal，影響睡眠電流量測）
+* feat(HardwareConfig, ScriptStudio): 依舊版硬體限制自動同步 SuperEcho 電源模式並控管順序——喚醒先對 SuperEcho 送 `FA 57 00 02 01` 再送 SuperCarrier；全部 TX 睡眠／Standby／Power Off 先送 SuperCarrier 再對 SuperEcho 送相同指令；單一 TX 睡眠只有在整台機台都睡著時才送 SuperEcho。Stage 1 調試介面與 Stage 2 產生的腳本皆套用
+
+**✨ 新增**
+
+* feat(HardwareConfig): 鎖定條件放寬為「至少 1 台認得的裝置」——可以只接電源供應器、只接 SuperEcho 或只接 SuperCarrier；缺 SuperCarrier／SuperEcho 只提醒，有接的裝置仍需符合配置規則
+* feat(HardwareConfig): SuperCarrier 配置卡片新增「翻轉功能」勾選；沒勾的 SC 在調試介面不顯示、不送翻轉指令，Stage 2 也視為沒有翻轉功能
+* feat(HardwareConfig): 調試介面 SuperCarrier 新增「全部 TX」Normal／Sleep／Standby／Power Off（`FA 57 00 02 xx`）
+* feat(HardwareConfig): 硬體配置頁、工具列與調試介面在小筆電畫面可水平捲動，不再擠掉欄位內容
+* feat(HardwareConfig): 硬體配置分頁三欄（裝置清單｜配置示意｜配置檢查）加入可拖曳分割線；中欄最小寬度放得下整張 SuperEcho 示意圖，不夠寬時中欄自己水平捲動，不再截斷或壓到其他控制項
+
+**🐞 修正**
+
+* fix: 全域 Dispatcher 例外防止灌爆 Log——同一錯誤 60 秒內只記一次完整內容，其餘只累計次數並定期補一行彙總，重複的錯誤也不再觸發存檔（`RepeatedErrorFilter`）
+* fix: 畫面繫結集合的執行緒把關（`UiThreadGuard`／`UiCollection<T>`）——Stage 1 的裝置清單、卡片、檢查、調試面板、通訊 Trace 與 Stage 2 的 Block 清單、Preview 拓樸、模組卡片，若在非 UI 執行緒被修改，會在**修改當下**記下呼叫堆疊（Log 直接指出哪個檔案哪一行），並改由 UI 執行緒執行，不讓清單進入不一致狀態；同一來源 60 秒內只記一次
+* fix(HardwareConfig): 通訊 Trace 自動捲動改為延後到清單處理完變更才執行，避免在集合變更通知中同步觸發版面配置（擁有者回報「ItemsControl 與其項目來源不一致」）
+* fix(HardwareConfig): 調試介面操作與即時監看造成 UI 卡頓——通訊、開關通訊埠與 WMI 列舉移出 UI 執行緒；各裝置並行輪詢、讀值整批套用；只查詢狀態為 Active 的模組；通訊 Trace 改為批次更新
+
+**♻️ 調整**
+
+* refactor(ScriptStudio): 電源設定改由 Stage 1 硬體配置定義——移除 Pre-Condition 的電源區（Power OFF + 0V、設定電壓、OVP／OCP）與工具列的電源方言選擇（改為唯讀顯示 Stage 1 拓樸的方言）；舊腳本的這些欄位讀取時忽略
+* refactor(ScriptStudio): Touch Test 每片 TX 測試時間固定 10 s，欄位不可調整
+* refactor(ScriptStudio): Pre-Condition 環境取樣（溫濕度 #1／#2、溫箱狀態）改為唯讀，依 Stage 1 配置的 SHT85／SuperEcho 狀態自動決定
+* refactor(ScriptStudio): Hardware Requirements 拿掉手動「我已確認」，改為自動顯示與 Stage 1 鎖定配置的同步狀態；Stage 1 鎖定後 Studio 自動改選該配置
+
+**📝 文件與其他**
+
+* chore: SoftwareVersion 更新至 1.15.6
+
+---
 ## 🔖 [1.15.5] - 2026-12-21
 
 **✨ 新增**
