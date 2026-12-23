@@ -34,7 +34,7 @@ TCP 電源要先在裝置清單「新增 TCP」輸入 IP 與埠號。未鎖定�
 
 ## 配置規則與鎖定
 
-配置頁依規則檢查（代碼 HC001～HC018），有錯誤時無法鎖定：
+配置頁依規則檢查（代碼 HC001～HC019），有錯誤時無法鎖定：
 
 - **至少要有 1 台認得的裝置**。可以只接電源供應器（例如只為了控制電源）、只接 SuperEcho 或只接 SuperCarrier；缺 SuperCarrier 或 SuperEcho 只會提醒。SuperEcho 最多 1 台。
 - SuperCarrier 編號可任意組合（例如 SC1＋SC3），但不可重複；多台 SC 的 Active TX 位置必須相同；TX 總數不超過 6。
@@ -46,7 +46,7 @@ TCP 電源要先在裝置清單「新增 TCP」輸入 IP 與埠號。未鎖定�
 | Light Sensor、ALS LED、Motor | 警告 | HC010 | 選配模組：腳本用到時，由 Script Studio 的相容性檢查擋 |
 | SHT85 #1 | 有 TX 對應時為錯誤，否則警告 | HC011 | 顯示器測試需要溫濕度 |
 
-人工覆寫成 NA 也套用同樣的規則（例如把有對應 TX 的 CH 之 Current 覆寫成 NA，會出現錯誤）。
+上表是 **FW 自己回報** 不是 Active 時的規則。**人工停用**（偵測到 Active，人工覆寫成 NA）時不列為錯誤或警告，只出現一則提醒 **HC019**，仍可鎖定：設備可能誤報不存在的 Active，人工停用代表你已確認過。SHT85 #1 人工停用也一樣。
 - TX 狀態為 NA 時，該 TX 的 Touch／ALS 一律為 OFF、不可修改。
 
 **翻轉功能**：不是每個產品都有翻轉機構。SuperCarrier 卡片右上角的「翻轉功能」有勾選時，調試介面才顯示翻轉控制並讀取翻轉角度；沒勾時完全不送翻轉指令，Script Studio 也視為沒有翻轉功能。鎖定後不可修改。
@@ -69,7 +69,8 @@ TCP 電源要先在裝置清單「新增 TCP」輸入 IP 與埠號。未鎖定�
 
 - **SuperEcho**：各 CH 電流／Feedback／Wakeup／光感／LED 讀值、SHT85、Chamber；馬達「轉一圈」、連續、停止；KL30 電源開關（`DA 57 00 {CH} 01/00`，切斷或恢復該路顯示器的電瓶供電）；LED。
 - **SuperCarrier**：BIST 畫面、亮度、電源模式、翻轉角度（有勾翻轉功能時）與各項讀值。上方「全部 TX（整體）」可一次切換 Normal／Sleep／Standby／Power Off 與 BIST 畫面（`FA 57 00 02 01/00/03/02`；Power Off 為關閉 SuperCarrier 電流路徑上的 Power Switch，防止 Sleep 漏電流）。每個 TX 列的電源按鈕送 `FA 57 {TX} 02 xx`。
-- **電源**：設定電壓／電流／OVP／OCP、輸出開關、清除保護、即時電壓電流。指令全部來自下方的 SCPI 方言。
+- **電源**：設定電壓／電流／OVP／OCP、輸出開關、清除保護、即時電壓電流。指令全部來自下方的 SCPI 方言。OVP／OCP 輸入框的初值是第一次讀回的電源設定值（讀回前先顯示額定值；你改過的不會被覆蓋）。
+  - **多通道電源（PSW-720／PSW-1080）**：標題下方有「全部通道」控制組，每個按鈕只送一道指令給全部通道，例如 `SOURce:VOLTage:LEVel:IMMediate:AMPLitude 12.50,(@1:3)`；可設定範圍取各通道額定的最小值。下方每個通道各自的控制仍只送該通道，例如 `(@2)`。
 
 調試介面的通訊都在背景執行，各裝置並行讀取，畫面不會因為等待裝置回應而卡住。狀態為 NA 的模組不會被查詢。
 
@@ -132,6 +133,39 @@ Stage 1 調試、Stage 2 Script Studio 與 Stage 3 執行共用同一份電源 S
 | 輸出開關 | `outputOn`、`outputOff` |
 
 另外 `applyAndPowerOn`、`powerOffAndZero` 是檔案格式必填（腳本的上電／關電）。`clearProtection`、`queryOutputState`、`queryOvp`、`queryOcp` 為選用，沒有定義時調試介面對應的按鈕顯示「方言未定義」。
+
+### 一件事一個統一指令
+
+腳本與調試介面只使用「統一指令」，例如設定電壓 `setVoltage`、上電 `applyAndPowerOn`；方言負責把它翻成各電源認得的 SCPI。新增電源時只要寫方言檔，腳本不用改。
+
+| 統一指令 | GW PSW Single | GW PSW-Multi | Chroma 62000P |
+|---|---|---|---|
+| 設定電壓 `setVoltage` | `SOURce:VOLTage:LEVel:IMMediate:AMPLitude 12.50` | `SOURce:VOLTage:LEVel:IMMediate:AMPLitude 12.50,(@1:3)` | `SOUR:VOLT 12.50` |
+| 上電 `applyAndPowerOn` | `APPLy 12.50,3.00` → `OUTPut:STATe ON` | `APPLy 12.50,3.00,(@1:3)` → `OUTPut:STATe:IMMediate ON,(@1:3)` | `SOUR:VOLT 12.50` → `SOUR:CURR 3.00` → `CONFigure:OUTPut ON` |
+
+`APPLy` 一道指令同時設好電壓與電流限制；`SOURce:VOLTage…` 只改電壓，電流限制沿用電源上原本的值。
+
+### 電源規則與 Script Studio 檢查
+
+| 代碼 | 規則 |
+|---|---|
+| R1 | 一件事一個統一指令，由方言翻譯 |
+| R2 | 上電：先設電壓與電流限制，最後才開輸出 |
+| R3 | 關電：先關輸出，再把電壓、電流歸零 |
+| R4 | 多通道電源（PSW-Multi）所有通道同值，一道指令送 `(@1:N)`（PSW-720 為 `(@1:2)`、PSW-1080 為 `(@1:3)`）；只有針對單一通道的功能才送 `(@n)` |
+| R5 | 電壓、電流不可超過額定的 105%；多通道取各通道最小額定 |
+| R6 | 指令格式：數值取小數點後 2 位、通道清單寫法、行尾與指令間隔 |
+
+Script Studio 工具列的「📘 SCPI 規則」可查看上述規則，以及目前電源把每個統一指令翻成哪些 SCPI。腳本有 Power Set Up 或 Power Turn OFF 時，驗證清單會檢查以下項目（都是提醒，不擋產生）：
+
+| 代碼 | 出現時機 |
+|---|---|
+| W010 | 方言的上電不是「先設電壓、電流，最後開輸出」 |
+| W011 | 方言的關電第一行不是關輸出 |
+| W012 | 多通道電源沒有送全部通道 |
+| W013 | 上電電流限制（10 A）超過各通道最小額定的 105% |
+
+內建 4 種方言都符合規則；W010、W011 主要用來檢查自訂的方言檔。
 
 !!! note
     Stage 1 已鎖定的電源沿用鎖定時的方言。為新型號新增方言檔後，要先解除鎖定再重新偵測。程式若裝在沒有寫入權限的資料夾（例如 Program Files），無法建立方言資料夾，只會使用內建方言。

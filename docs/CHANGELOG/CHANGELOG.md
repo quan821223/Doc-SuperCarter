@@ -7,6 +7,14 @@
 
 ## 🔖 [Unreleased]
 
+**♻️ 調整**
+
+* feat(ScriptStudio, HardwareConfig): GW PSW-Multi 的腳本電源設定改為所有通道同值、一道指令送出（例 `APPLy 12.50,3.00,(@1:3)`、`OUTPut:STATe:IMMediate ON,(@1:3)`），比照 Test Script Studio 舊版「所有通道電壓必須相同」；原本只送 `(@1)`。通道範圍依 Stage 1 偵測的通道數（PSW-720 為 `(@1:2)`、PSW-1080 為 `(@1:3)`）。Stage 1 調試介面針對單一通道的操作仍送 `(@n)`。
+* feat(HardwareConfig): 調試介面的多通道電源面板，在標題下方新增「全部通道」控制組（設定電壓／電流、OVP/OCP、輸出 ON/OFF、清除保護），一道指令送 `(@1:N)`；可設定範圍取各通道額定的最小值。單通道電源不顯示。模擬電源支援 `(@1:3)`、`(@1,3)` 通道清單。
+* feat(HardwareConfig): 電源面板 OVP／OCP 輸入框的初值改用第一次讀回的電源設定值（讀回前先顯示額定值）；使用者改過的值不會被覆蓋。「全部通道」取各通道讀回的最小值。
+* feat(ScriptStudio): SCPI 電源規則寫進 Script Studio——工具列新增「📘 SCPI 規則」視窗（規則 R1～R6，以及目前電源把每個統一指令翻成哪些 SCPI 字串）；驗證清單新增 SCPI 規則提醒：W010 方言上電不是「先設電壓電流、最後開輸出」、W011 方言關電不是先關輸出、W012 多通道電源沒送全部通道、W013 上電電流限制超過各通道最小額定的 105%。Stage 1 鎖定的拓樸改記各通道最小額定電壓／電流（`PowerSupplyTopology.MaxChannelCurrentA`）。
+* refactor(HardwareConfig): SuperEcho 模組或 SHT85 #1 被人工覆寫成非 Active（人工停用）時，配置檢查不再列為錯誤（HC009／HC011）或警告（HC010），改為一則提醒 HC019，仍可鎖定——設備可能誤報不存在的 Active，人工停用是刻意的決定；FW 自己回報 NA 的規則不變
+
 ---
 ## 🔖 [1.15.6] - 2026-12-21
 
